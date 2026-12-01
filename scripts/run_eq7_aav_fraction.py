@@ -152,6 +152,8 @@ def evaluate(chain, panel, folds, effects):
                 "chain": chain, "model": FRACTION_MODEL, "penalty": penalty,
                 "term": feature, "weight": coef, "ridge_intercept": fit.intercept,
                 "constant_baseline": fit.baseline,
+                "training_mean": fit.training_means[feature],
+                "training_sd": fit.training_sds[feature],
             })
     return pd.DataFrame(ranks), pd.concat(predictions, ignore_index=True), pd.DataFrame(coefficients)
 

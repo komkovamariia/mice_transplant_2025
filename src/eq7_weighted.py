@@ -125,6 +125,8 @@ class RidgeFit:
     coefficients: pd.Series
     intercept: float
     baseline: float
+    training_means: pd.Series | None = None
+    training_sds: pd.Series | None = None
 
     def predict(self, rows):
         return self.intercept + rows[self.coefficients.index].to_numpy() @ self.coefficients.to_numpy()
@@ -166,7 +168,10 @@ def fit_ridge(rows, terms, target, penalty, *, nonnegative=False, device="cpu", 
             else:
                 slopes = np.linalg.solve(gram, rhs)
         beta[active] = slopes / scales[active]
-    return RidgeFit(pd.Series(beta, index=list(terms)), float(baseline - means @ beta), baseline)
+    return RidgeFit(
+        pd.Series(beta, index=terms), float(baseline - means @ beta), baseline,
+        pd.Series(means, index=terms), pd.Series(scales, index=terms),
+    )
 
 
 def top_weights(ranking, k):

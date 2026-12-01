@@ -164,7 +164,10 @@ def main():
         for model, penalties in frozen.items():
             for penalty, fit in penalties.items():
                 for term, weight in fit.coefficients.items():
-                    coefficients.append((chain, model, penalty, term, weight, fit.intercept, fit.baseline))
+                    coefficients.append((
+                        chain, model, penalty, term, weight, fit.intercept, fit.baseline,
+                        fit.training_means[term], fit.training_sds[term],
+                    ))
         del base, folds, effects
         if args.skin or args.marrow:
             print(f"{chain}: evaluating available external cohorts", flush=True)
@@ -185,6 +188,7 @@ def main():
             save(args.output, "external", external_ranks, external_scored, ["study", "chain"])
         pd.DataFrame(coefficients, columns=[
             "chain", "model", "penalty", "term", "weight", "ridge_intercept", "constant_baseline",
+            "training_mean", "training_sd",
         ]).to_csv(args.output / "frozen_coefficients.csv", index=False)
         (args.output / "run.json").write_text(json.dumps({
             **provenance, "device": args.device, "fixed_penalties": PENALTIES,

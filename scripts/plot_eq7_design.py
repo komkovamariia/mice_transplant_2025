@@ -29,7 +29,7 @@ def circles(ax,x,y,n,first):
         ax.add_patch(Circle((x+i*.22,y),.081,fc=first if i==0 else 'white',ec='black',lw=.8))
 
 def save(fig, name, output):
-    fig.savefig(output / name, facecolor='white', dpi=300)
+    fig.savefig(output / name, facecolor='white', dpi=600)
     plt.close(fig)
 
 def draw_schemes(output):
@@ -57,8 +57,8 @@ def draw_schemes(output):
     ax.text(3.75,1.28,'One fixed outer predictor vector per V; aggregate 32 inner responses; λ = 1 (sensitivity: 10)',ha='center',fontsize=8.8)
     for x,label,fill in zip((.1,2.58,5.06),('aaV-indicator ridge','V-segment-effect ridge','aaV-fraction ridge'),(violet_bg,peach_bg,mint)):
         box(ax,x,.64,2.33,.47,label,fill)
-    ax.text(3.75,.40,'Comparators: structural-only, edgeR-only and training mean',ha='center',fontsize=9)
-    ax.text(3.75,.15,'Common held-out V segments and contrasts: MAE and top-k recovery',ha='center',fontsize=9)
+    ax.text(3.75,.45,'Comparators: structural-only, edgeR-only and training mean',ha='center',fontsize=9)
+    ax.text(3.75,.25,'Common held-out V segments and contrasts: MAE and top-k recovery',ha='center',fontsize=9)
     ax.text(3.75, .03, "(b)", ha="center", va="bottom")
     save(fig, 'nested.png', output)
 
@@ -101,7 +101,10 @@ def draw_schemes(output):
 
     fig,ax=canvas(7.5,2.36)
     ax.text(2.68,1.96,'Evidence',ha='center');ax.text(5.05,1.96,'Input to ridge',ha='center');ax.text(6.95,1.96,'Range',ha='center')
-    for y in (1.82,1.28,.65,.16):ax.plot([.08,7.40],[y,y],color='black',lw=.75)
+    ax.text(.1,1.96,'Model',ha='left')
+    for x in (.08,1.70,3.55,6.42,7.40):
+        ax.plot([x,x],[.16,2.18],color='black',lw=.70)
+    for y in (2.18,1.82,1.28,.65,.16):ax.plot([.08,7.40],[y,y],color='black',lw=.75)
     ax.text(.1,1.56,'aaV-indicator ridge',va='center')
     ax.text(.1,.99,'V-segment-effect ridge',va='center')
     ax.text(.1,.41,'aaV-fraction ridge',va='center')
@@ -137,4 +140,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+
 

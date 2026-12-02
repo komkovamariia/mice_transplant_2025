@@ -93,108 +93,12 @@ The 0.5 correction applies only to the effect estimate; Fisher p-values use the 
 edgeR uses mouse-level analysis units with group levels `allogeneic` and `g1`. Positive logFC indicates higher abundance in g1. Negative logFC indicates higher abundance in the pooled g5+g6 reference. The model sequence is `DGEList`, `calcNormFactors`, `filterByExpr`, `estimateDisp`, `glmQLFit` and `glmQLFTest`. At least two analysis units are required in each contrast group. The figure shows up to eight V segments per direction of the mean significant-aaV effect. The support panel counts significant aaV in both directions.
 
 The baseline V-segment rank uses the number of distinct aaV remaining after structural subtraction; ties use V name. Binary edgeR and Fisher evidence is retained in separate columns.
-The calibrated analysis uses the edgeR and Fisher indicators from these tables.
-It derives the structural count and cutoffs from the current rarefied tables.
-It writes the learned rank by `E` to `{tra,trb}_scored_top_v.csv`.
 
-### Calibrated Equation 7 in the combined stratum
+## Nested prediction benchmark
 
-The three predictors are edgeR and Fisher indicators for a positive mean
-effect among FDR-significant aaV and the natural log of one plus the number
-of unique residual aaV. The calibration omits every triplet consisting of
-one g1, one g5 and one g6 mouse. With 3, 5 and 5 mice, this gives 75 training
-splits with 2, 4 and 4 animals in those groups. All libraries of each omitted
-mouse stay together. The other groups retain their original role in set
-subtraction. The structural and count-based inputs and both dynamic cutoffs
-are computed from the remaining training samples. Calibrating at a fixed
-per-library rarefaction seed avoids representative-seed selection on these
-folds.
+For each of 75 triplets, one intact and two recipient mice (one per transplant group) are held out. The retained animals define the structural shortlist and abundance predictors. The 32 inner triplets supply recovery responses. Ridge regression predicts the intact-minus-mean-recipient joint contrast. The penalty is fixed at 1 for the primary comparison and 10 for sensitivity. MAE measures the error in contrast magnitude. Top-k recovery evaluates prioritization on the common shortlist. See [aaV fraction](eq7_aav_fraction.md) for predictor definitions.
 
-A calibration row represents a split, an omitted mouse and a V segment
-passing both training cutoffs. The response divides the number of that
-mouse's aaV using the segment and present in the training g1-only set by the
-number of its observed aaV using the segment. The training g1-only set is
-defined relative to g5 and g6. The fraction is signed positive for g1 and
-negative for g5 and g6. An unobserved V segment has a missing response.
-
-The objective is weighted squared error plus a ridge penalty on the
-slopes in standardized predictor space. Weight is apportioned equally to
-groups, contributing mice within a group, eligible splits of a mouse and
-usable V segments within that split. Constant predictors receive zero
-slopes. Back-transformed slopes define the additive score `E` in the
-original units. A separate unpenalized intercept is added for response
-prediction. The final weights score every combined segment passing the
-cutoffs of the displayed rarefaction profile.
-
-The penalty is selected on 10 potential control-mouse validation folds.
-For each held g5 or g6 mouse, the inner training folds omit one further
-mouse at a time for calibration. Both mice are excluded before constructing
-the structural and statistical features for that inner fit. When predicting
-the held control mouse, predictors and candidate cutoffs use only its
-complement. The five ridge penalties are evaluated by mean squared error,
-averaged first by V within a mouse, then by mouse within group and equally
-across the two control groups. The largest candidate within one estimated
-standard error of the minimum is selected. This is a regularization heuristic
-for dependent folds. The code reports an intercept-only reference. If a
-comparison across the grid lacks two evaluable mice per control group,
-the preset penalty is 0.1. A g1 tuning holdout with an additional g1 omission
-leaves one mouse and violates edgeR's replication requirement. The g1
-responses participate in the final triplet calibration.
-
-### External marrow-transplant check in Zheng et al.
-
-The primary marrow-transfer check uses the three day-9 BALB/c recipient
-spleen libraries from Zheng et al. (2020), BioProject
-[PRJNA650133](https://www.ebi.ac.uk/ena/browser/view/PRJNA650133). The donor
-strain is C57BL/6. The published transplant included mature donor T cells
-with the marrow. The libraries contain unsorted splenocytes. Both chains
-are extracted with TRUST4 v1.1.7, retaining productive calls with a
-chain-consistent J and an unambiguous V at gene resolution. External
-structural depth is measured in read fragments, with the same nominal
-depth used for the internal libraries measured in UMI.
-
-The internal reference pools splenic CD4+ and CD8+ samples by mouse
-for the g1 versus g5 count contrast. For the structural branch, the
-reference is the union of eligible rarefied splenic libraries in each
-group. Candidate cutoffs and predictions use this internal reference,
-and the combined-run TRA and TRB coefficients stay frozen. For each
-eligible external mouse, the response is the negative fraction of its
-unique aaV for a candidate V segment observed in the internal g1-only
-set. The output reports coverage and mean absolute error averaged by
-mouse within the g5-like arm, with an intercept-only reference. An
-intact BALB/c spleen arm is required to reproduce the two-group count
-contrast and compare independently selected candidate lists. The
-Zheng cohort supports the single-arm recovery endpoint.
-
-### Two-arm external TRB transfer
-
-The external panel uses Tereshchenko et al. (2023), BioProject
-[PRJNA954716](https://www.ebi.ac.uk/ena/browser/view/PRJNA954716).
-Three intact BALB/c and four BALB/c mice given C57BL/6 skin grafts
-provide the two conditions. Both are bulk libraries from splenic CD4+
-cells. Paired reads are assembled independently with TRUST4 v1.1.7 and
-the bundled mouse IMGT reference in bulk non-UMI mode. Productive TRB aaV
-are collapsed at V-gene resolution and use integer read-fragment counts.
-
-The transfer reference restricts the internal data to splenic CD4+
-libraries of g1 and g5. Each cohort uses an intact versus allograft count
-contrast and subtracts its corresponding graft group only. Structural
-rarefaction uses the original internal depth in UMI and the same nominal
-depth in external read fragments. Both cohorts use the fitted combined TRB
-coefficients and the cutoffs obtained from the internal reference.
-
-The mouse-level endpoint compares frozen internal predictions with signed
-aaV recovery from the internal intact-only set in each external mouse.
-The mean absolute error is averaged across segments within each mouse,
-then within each group and equally across groups, with an intercept-only
-reference. The cohort-level endpoint compares the selected lists and
-scores after re-estimating edgeR, Fisher and residual counts on the external
-cohort. A segment passing exactly one list contributes one unit to loss.
-A shared segment contributes the absolute score difference divided by its
-larger score, or zero if both scores are zero. The loss is averaged across
-the union. The design also reports Jaccard overlap, absolute shifts for
-shared segments and group-level coverage. See [RUN_GUIDE.md](../RUN_GUIDE.md)
-for commands and outputs.
+The primary external comparison uses intact Wu and marrow-recipient Zheng spleens. The independent skin-graft experiment addresses transfer to a different transplant system. See [external analysis](external_marrow.md) for the frozen inputs and commands.
 
 ## Stability checks
 

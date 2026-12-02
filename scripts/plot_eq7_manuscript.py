@@ -78,7 +78,7 @@ def prediction_plot(rank, err, ext, pred, output):
         framed_legend(ax)
     ax=axs[1,0]
     models=methods[3:]
-    labels=['Internal TRA','Internal TRB','External TRB']
+    labels=['Internal TRA','Internal TRB','Marrow TRB']
     for i,(key,label,c,marker) in enumerate(models):
         a=err[(err.model==key)&(err.penalty==1)].set_index('chain')
         e=ext[(ext.model==key)&(ext.penalty==1)].iloc[0]
@@ -87,6 +87,8 @@ def prediction_plot(rank, err, ext, pred, output):
         ax.scatter(v, ys, c=c, marker=marker, label=label, s=32)
     struct = err[(err.model == "structure_only") & (err.penalty == 1)].set_index("chain")
     ref = struct.loc[["TRA", "TRB"], "mae"] / struct.loc[["TRA", "TRB"], "constant_mae"]
+    marrow = ext[(ext.model == "structure_only") & (ext.penalty == 1)].iloc[0]
+    ref.loc["Marrow TRB"] = marrow.mae / marrow.constant_mae
     for row, value in enumerate(ref):
         ax.vlines(value, row-.28, row+.28, color="black", lw=1.3,
                   label="Structural-only" if row == 0 else None)
@@ -103,19 +105,24 @@ def prediction_plot(rank, err, ext, pred, output):
         from matplotlib.patches import Rectangle
         ax.add_patch(Rectangle((min(ratios)-.017, .73), max(ratios)-min(ratios)+.034,
                                .54, fill=False, edgecolor=RED, linewidth=1, zorder=7))
+    marrow_models = ext[ext.penalty.eq(1)].set_index("model")
+    for pos, (key, _, _, _) in enumerate(models):
+        ratio = marrow_models.loc[key, "mae"] / marrow.constant_mae
+        if key in {"continuous_evidence_ridge", "aav_positive_fraction_ridge"} and ratio < ref.loc["Marrow TRB"]:
+            outline(ax, ratio, 2+.16*(pos-1))
     ax.axvline(1,color='#555',ls=':',lw=.8)
     ax.set(yticks=range(3),yticklabels=labels,ylim=(2.5,-.5),xlabel='MAE relative to training-mean baseline')
     ax.set_title('(c) Numerical error',loc='left',fontsize=10.8,pad=42)
     framed_legend(ax, size=7.5);ax.grid(axis='x',color='#e5e0e5',lw=.5)
     ax=axs[1,1]
-    ex=pred.query('study=="PRJNA954716" & penalty==1')
+    ex=pred.loc[pred.penalty.eq(1)]
     frame=ex.pivot(index='v_gene',columns='model',values='prediction')
     obs=ex.drop_duplicates('v_gene').set_index('v_gene').observed
     for i,(key,label,c,marker) in enumerate(models):
         ax.scatter(frame[key],np.arange(len(frame))+.15*(i-1),c=c,marker=marker,s=29,label=label)
     ax.scatter(obs.reindex(frame.index),np.arange(len(frame)),marker='x',c='black',s=36,label='Observed')
     ax.set(yticks=np.arange(len(frame)),yticklabels=frame.index,ylim=(len(frame)-.55,-.45),xlabel='External joint recovery contrast')
-    ax.set_title('(d) External TRB',loc='left',fontsize=10.8,pad=42)
+    ax.set_title('(d) Marrow TRB',loc='left',fontsize=10.8,pad=42)
     framed_legend(ax, size=7.5);ax.grid(axis='x',color='#e5e0e5',lw=.5)
     save(fig, output / 'ridge_benchmark.png')
 
@@ -170,7 +177,7 @@ def main():
         rank,
         pd.read_csv(args.internal / "internal_error_summary.csv"),
         pd.read_csv(args.external / "external_error_summary.csv"),
-        pd.read_csv(args.external / "external_predictions.csv"),
+        pd.read_csv(args.external / "predicted_observed.csv"),
         args.output,
     )
     count_ranking_plot(rank, args.output)

@@ -8,6 +8,8 @@ This repository contains the TRA and TRB repertoire analysis used in the mouse t
 
 Documentation: [run guide](RUN_GUIDE.md), [methods](docs/methods.md), [spike-in protocol](docs/spike_in.md), [Aldan-3 guide](docs/aldan3_parallel.md), [input provenance](docs/notebook_input_provenance.md).
 
+The [external marrow analysis](docs/external_marrow.md) compares TRB repertoires from intact BALB/c spleens (Wu) and allogeneic marrow recipients (Zheng). Fixed inputs and the numerical figure data are in [publication/marrow](publication/marrow).
+
 ## Quick start
 
 ```bash

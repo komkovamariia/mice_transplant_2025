@@ -89,11 +89,11 @@ def draw_schemes(output):
     ax.text(2.74,.76,'75 internal triplets\nMeans, SDs and coefficients',ha='center',fontsize=8.5)
     for y in (1.38,.56):
         ax.annotate('',(3.96,y),(3.62,1.04),arrowprops={'arrowstyle':'->','color':ink})
-    box(ax,4.02,1.11,1.47,.59,'Zheng\nMarrow recipients\nTRA and TRB',violet_bg,8.8)
+    box(ax,4.02,1.11,1.47,.59,'Wu: intact BALB/c\nZheng: marrow recipients\nSplenic TRB',violet_bg,8.8)
     box(ax,4.02,.25,1.47,.59,'Tereshchenko\nIntact and skin graft\nCD4+ TRB',peach_bg,8.8)
     for y in (1.40,.54):ax.annotate('',(5.96,y),(5.52,y),arrowprops={'arrowstyle':'->','color':ink})
-    ax.text(6.70,1.39,'Recipient-only data\nNo two-arm evaluation',ha='center',va='center',fontsize=8.9)
-    ax.text(6.70,.54,'Shortlist overlap\nContrast, ranking, MAE',ha='center',va='center',fontsize=8.9)
+    ax.text(6.70,1.39,'Primary marrow comparison\nSelection and prediction',ha='center',va='center',fontsize=8.9)
+    ax.text(6.70,.54,'Out-of-domain transfer\nSkin graft (Figure S8)',ha='center',va='center',fontsize=8.9)
     for label in ax.texts:
         label.set_fontsize(label.get_fontsize() * .81)
     save(fig, 'external.png', output)

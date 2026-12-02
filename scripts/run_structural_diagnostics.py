@@ -3,6 +3,7 @@
 
 import argparse
 import json
+from fractions import Fraction
 from pathlib import Path
 import sys
 
@@ -54,7 +55,7 @@ def representative_draw(tables):
     records = []
     for seed, genes in draws.items():
         distances = [
-            1 - len(genes & other) / len(genes | other)
+            Fraction(len(genes ^ other), len(genes | other) or 1)
             for other_seed, other in draws.items() if seed != other_seed
         ]
         records.append({
@@ -64,7 +65,9 @@ def representative_draw(tables):
             "shortlist": ";".join(sorted(genes)),
         })
     summary = pd.DataFrame(records).sort_values(["mean_jaccard_distance", "seed"])
-    return int(summary.iloc[0]["seed"]), summary
+    chosen_seed = int(summary.iloc[0]["seed"])
+    summary["mean_jaccard_distance"] = summary["mean_jaccard_distance"].astype(float)
+    return chosen_seed, summary
 
 
 def save(fig, path):

@@ -59,12 +59,12 @@ def draw_schemes(output):
     ax.text(3.75, .10, "(b)", ha="center")
     save(fig, 'nested.png', output)
 
-    fig,ax=canvas(7.5,2.11)
-    ax.text(.85,1.9,'Matched internal panel',ha='center')
-    ax.text(2.66,1.9,'Frozen parameters',ha='center')
-    ax.text(4.7,1.9,'External cohorts',ha='center')
-    ax.text(6.53,1.9,'Evaluation',ha='center')
-    left, right, center_y, radius = .61, 1.02, 1.04, .38
+    fig, ax = canvas(8.9, 1.72)
+    columns = [(0.84, "Internal spleen panel"), (2.91, "Fixed parameters"),
+               (5.36, "External spleen cohorts"), (7.92, "Evaluation")]
+    for x, title in columns:
+        ax.text(x, 1.52, title, ha="center", va="center", fontsize=11)
+    left, right, center_y, radius = .62, 1.00, .79, .34
     ax.add_patch(Circle((left, center_y), radius, fc="#ffdcaf", ec=ink))
     ax.add_patch(Circle((right, center_y), radius, fc="#ffc7b8", ec=ink, alpha=1))
     for center in (left, right):
@@ -82,20 +82,20 @@ def draw_schemes(output):
     ax.text(left-.055, center_y, "g1", ha="center", va="center",
             bbox={"facecolor": "#ffdcaf", "edgecolor": "none", "pad": 1})
     ax.text(right+.055, center_y, "g5", ha="center", va="center")
-    ax.text(.82,.53,'Spleen panels',ha='center')
-    ax.annotate('',(1.83,1.04),(1.45,1.04),arrowprops={'arrowstyle':'->','color':ink})
-    ax.text(2.74,1.33,r'$f^*, r^*$: matched panel',ha='center',fontsize=9.5)
-    ax.text(2.74,1.08,r'$\alpha_m,\ \gamma_m\ (m=1,2,3)$',ha='center',fontsize=10.3)
-    ax.text(2.74,.76,'75 internal triplets\nMeans, SDs and coefficients',ha='center',fontsize=8.5)
-    for y in (1.38,.56):
-        ax.annotate('',(3.96,y),(3.62,1.04),arrowprops={'arrowstyle':'->','color':ink})
-    box(ax,4.02,1.11,1.47,.59,'Wu: intact BALB/c\nZheng: marrow recipients\nSplenic TRB',violet_bg,8.8)
-    box(ax,4.02,.25,1.47,.59,'Tereshchenko\nIntact and skin graft\nCD4+ TRB',peach_bg,8.8)
-    for y in (1.40,.54):ax.annotate('',(5.96,y),(5.52,y),arrowprops={'arrowstyle':'->','color':ink})
-    ax.text(6.70,1.39,'Primary marrow comparison\nSelection and prediction',ha='center',va='center',fontsize=8.9)
-    ax.text(6.70,.54,'Out-of-domain transfer\nSkin graft (Figure S8)',ha='center',va='center',fontsize=8.9)
+    ax.text(.82, .22, "Intact reference", ha="center", va="center")
+    ax.text(2.91, 1.15, r"Panel cutoffs: $f^*, r^*$", ha="center", va="center")
+    ax.text(2.91, .89, r"$\alpha_m,\ \gamma_m\ (m=1,2,3)$", ha="center", va="center")
+    ax.text(2.91, .44, "75 internal triplets\nTraining means and SDs",
+            ha="center", va="center", linespacing=1.2)
+    box(ax, 4.26, .28, 2.20, .98,
+        "Wu: intact BALB/c\nZheng: marrow recipients\nSplenic TRB", violet_bg, 10.1)
+    ax.text(7.92, .78, "Shortlist overlap\nReference matching\nPrediction error",
+            ha="center", va="center", linespacing=1.25)
+    for start, end in [(1.37, 1.89), (3.85, 4.20), (6.49, 7.12)]:
+        ax.annotate("", (end, .79), (start, .79),
+                    arrowprops={"arrowstyle": "->", "color": ink, "lw": 1})
     for label in ax.texts:
-        label.set_fontsize(label.get_fontsize() * .81)
+        label.set_fontfamily("Liberation Serif")
     save(fig, 'external.png', output)
 
     fig,ax=canvas(7.5,2.22)

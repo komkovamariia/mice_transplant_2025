@@ -1,6 +1,6 @@
 # Independent marrow comparison
 
-The primary external comparison uses splenic TRB from intact BALB/c mice in Wu et al. (PRJNA906203, doi:10.1186/s12864-024-10632-4) and BALB/c recipients of C57BL/6 marrow and mature donor T cells in Zheng et al. (PRJNA650133, doi:10.1182/bloodadvances.2019000977). The three recipients were sampled on day nine. Treatment and study coincide. The original internal endpoint includes two recipient arms and the external comparison has one. The supplementary out-of-domain assessment uses the intact and skin-grafted splenic CD4+ groups from Tereshchenko et al. (PRJNA954716).
+The primary external comparison uses splenic TRB from intact BALB/c mice in Wu et al. (PRJNA906203, doi:10.1186/s12864-024-10632-4) and BALB/c recipients of C57BL/6 marrow and mature donor T cells in Zheng et al. (PRJNA650133, doi:10.1182/bloodadvances.2019000977). The three recipients were sampled on day nine. Treatment and study coincide. The original internal endpoint includes two recipient arms and the external comparison has one.
 
 ## Assemble the six public libraries
 

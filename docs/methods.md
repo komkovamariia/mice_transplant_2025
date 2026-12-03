@@ -98,7 +98,7 @@ The baseline V-segment rank uses the number of distinct aaV remaining after stru
 
 For each of 75 triplets, one intact and two recipient mice (one per transplant group) are held out. The retained animals define the structural shortlist and abundance predictors. The 32 inner triplets supply recovery responses. Ridge regression predicts the intact-minus-mean-recipient joint contrast. The penalty is fixed at 1 for the primary comparison and 10 for sensitivity. MAE measures the error in contrast magnitude. Top-k recovery evaluates prioritization on the common shortlist. See [aaV fraction](eq7_aav_fraction.md) for predictor definitions.
 
-The primary external comparison uses intact Wu and marrow-recipient Zheng spleens. The independent skin-graft experiment addresses transfer to a different transplant system. See [external analysis](external_marrow.md) for the frozen inputs and commands.
+The primary external comparison uses intact Wu and marrow-recipient Zheng spleens. See [external analysis](external_marrow.md) for the frozen inputs and commands.
 
 ## Stability checks
 
